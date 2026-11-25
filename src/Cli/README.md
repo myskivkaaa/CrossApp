@@ -178,3 +178,23 @@ dotnet ef database update --project src/Infrastructure --startup-project src/Api
 | `/products` | `GET /api/products` | `200 OK` (або помилка підключення при недоступному API) |
 | `/products/new` | `POST /api/products` | `201 Created`, `400 Bad Request` (помилки валідації) |
 | `/products/{Id}` | `GET /api/products/{id}`, `PUT /api/products/{id}` | `200 OK`, `400 Bad Request`, `404 Not Found` |
+
+## Лабораторна робота 13
+## Архітектура
+
+Проєкт побудовано за принципом спрямування залежностей всередину — до доменної моделі:
+
+- `Core` — доменні сутності, інваріанти, інтерфейси сховищ та доменні винятки (не залежить від жодного іншого проєкту, EF Core чи ASP.NET).
+- `Infrastructure` -> `Core` — робота з базою даних SQLite через EF Core (`AppDbContext`, міграції, реалізації сховищ).
+- `Api` -> `Core`, `Infrastructure` — Minimal API, DTO, мапінг, обробка помилок (ProblemDetails) та конфігурація DI.
+- `Cli` -> `Core`, `Infrastructure` — консольний клієнт.
+- `Web` -> HTTP-контракт `Api` — клієнтський застосунок на Blazor (працює з API через DTO).
+- `Core.Tests` -> `Core` — модульні тести доменної логіки.
+
+## Міграції бази даних (EF Core)
+
+Оскільки `AppDbContext` та міграції винесені в `src/Infrastructure`, команди `dotnet ef` виконуються із зазначенням проєкту міграцій та стартового проєкту:
+
+
+dotnet ef migrations add <MigrationName> --project src/Infrastructure --startup-project src/Api
+dotnet ef database update --project src/Infrastructure --startup-project src/Api
