@@ -155,8 +155,7 @@ switch (command)
                 Console.Write($"\rПрогрес імпорту: {percent}%   ");
             });
 
-            var added = await service.ImportAsync(new JsonCatalogImporter(), dataPath, linkedCts.Token, progress);
-            Console.WriteLine();
+            var added = await service.ImportAsync(new JsonCatalogImporter(), dataPath, progress, linkedCts.Token);            Console.WriteLine();
             Console.WriteLine($"Імпортовано записів: {added}");
         }
         catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)

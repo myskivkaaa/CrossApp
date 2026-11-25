@@ -2,6 +2,8 @@ using Core.Reports;
 
 public class ReportServiceTests
 {
+    private static readonly string[] ExpectedTopSkus = ["SKU-BIG", "SKU-MID"];
+
     [Theory]
     [InlineData(10, 2)]
     [InlineData(1, 0)]
@@ -14,7 +16,7 @@ public class ReportServiceTests
     public void TopByQuantity_IsDeterministic()
     {
         Assert.Equal(
-            new[] { "SKU-BIG", "SKU-MID" },
+            ExpectedTopSkus,
             ReportService.TopByQuantity(TestData.Items(), 2).Select(i => i.Sku)
         );
     }
