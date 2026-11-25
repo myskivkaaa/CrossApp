@@ -11,7 +11,7 @@ public sealed record SaveProductRequest(string Sku, string Name, string Unit, in
         if (string.IsNullOrWhiteSpace(Unit) || Unit.Length > 20)
             found[nameof(Unit)] = ["Одиниця виміру обов'язкова, до 20 символів."];
         if (Quantity < 0) found[nameof(Quantity)] = ["Кількість не може бути від'ємною."];
-        
+
         errors = found;
         return found.Count == 0;
     }

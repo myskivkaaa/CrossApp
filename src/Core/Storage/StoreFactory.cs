@@ -10,7 +10,7 @@ public static class StoreFactory
         // Перевіряємо наявність прапорців у масиві аргументів
         bool useFile = args.Contains("--file");
         bool useCache = args.Contains("--cache"); // Дозволяє комбінувати файлове сховище з декоратором кешування
-        
+
         // Формуємо безпечний шлях до файлу даних у папці програми
         string dataPath = Path.Combine(AppContext.BaseDirectory, "data", "catalog.json");
 

@@ -28,7 +28,7 @@ public sealed class FileCatalogStore(string path) : ICatalogStore
             // Зчитую JSON-файл і десеріалізую його у список DTO-об'єктів
             var json = File.ReadAllText(_path);
             var dtos = JsonSerializer.Deserialize<List<ProductDto>>(json, Options) ?? [];
-            
+
             // Відновлюю повноцінні доменні сутності через FromDto з перевіркою інваріантів
             foreach (var dto in dtos)
             {
@@ -43,11 +43,11 @@ public sealed class FileCatalogStore(string path) : ICatalogStore
     {
         // Гарантую, що каталог для файлу існує, перш ніж записувати дані
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        
+
         // Перетворюю сутності в DTO для коректної серіалізації
         var dtos = _cache.Values.Select(p => p.ToDto()).ToList();
         var json = JsonSerializer.Serialize(dtos, Options);
-        
+
         // Атомарний запис: спочатку записуємо у тимчасовий файл, потім міняємо місцями
         var tmp = _path + ".tmp";
         File.WriteAllText(tmp, json);
@@ -70,10 +70,10 @@ public sealed class FileCatalogStore(string path) : ICatalogStore
     {
         ArgumentNullException.ThrowIfNull(item);
         EnsureLoaded();
-        
+
         if (_cache.ContainsKey(item.Id))
             throw new InvalidOperationException($"Запис з id={item.Id} уже існує.");
-            
+
         _cache.Add(item.Id, item);
         Flush(); // Зберігаю зміни на диск одразу після додавання
     }
@@ -82,7 +82,7 @@ public sealed class FileCatalogStore(string path) : ICatalogStore
     {
         ArgumentNullException.ThrowIfNull(item);
         EnsureLoaded();
-        
+
         _cache[item.Id] = item;
         Flush(); // Зберігаю зміни на диск після оновлення
     }
@@ -90,9 +90,9 @@ public sealed class FileCatalogStore(string path) : ICatalogStore
     public bool Remove(string id)
     {
         EnsureLoaded();
-        
+
         if (!_cache.Remove(id)) return false;
-        
+
         Flush(); // Зберігаю зміни на диск після видалення
         return true;
     }

@@ -6,7 +6,7 @@ namespace Core.Storage;
 public sealed class InMemoryCatalogStore(IEnumerable<Product>? seed = null) : ICatalogStore
 {
     // Зберігаю товари у словнику з регістронезалежними ключами для надійного пошуку за ID
-    private readonly Dictionary<string, Product> _items = 
+    private readonly Dictionary<string, Product> _items =
         (seed ?? []).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<Product> List() => _items.Values.ToList(); // Повертаю копію списку значень
@@ -18,7 +18,7 @@ public sealed class InMemoryCatalogStore(IEnumerable<Product>? seed = null) : IC
         ArgumentNullException.ThrowIfNull(item); // Перевіряю, щоб переданий об'єкт не був null
         if (_items.ContainsKey(item.Id))
             throw new InvalidOperationException($"Запис з id={item.Id} уже існує."); // Запобігаю дублюванню ID
-        
+
         _items.Add(item.Id, item);
     }
 

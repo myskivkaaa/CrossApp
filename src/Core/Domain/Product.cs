@@ -15,7 +15,7 @@ public sealed class Product
     // Приватні поля для інкапсуляції стану (ззовні напряму змінити не можна)
     private int _quantity;
     private ProductStatus _status = ProductStatus.Draft;
-    
+
     public string Id { get; }
     public string Sku { get; }
     public string Name { get; }
@@ -53,7 +53,7 @@ public sealed class Product
     {
         if (amount <= 0)
             throw new ArgumentOutOfRangeException(nameof(amount), amount, "Кількість приходу має бути більшою за нуль");
-        
+
         _quantity += amount;
     }
 
@@ -64,7 +64,7 @@ public sealed class Product
             throw new ArgumentOutOfRangeException(nameof(amount), amount, "Кількість видачі має бути більшою за нуль");
         if (amount > _quantity)
             throw new InvalidOperationException($"Не можна видати {amount}: залишок {Sku} = {_quantity}");
-        
+
         _quantity -= amount;
     }
 
@@ -82,7 +82,7 @@ public sealed class Product
 
     // Мапінг сутності у DTO та назад (для зв'язку зі сховищами)
     public ProductDto ToDto() => new(Id, Sku, Name, Unit, Quantity);
-    
+
     public static Product FromDto(ProductDto dto) =>
         Create(dto.Id, dto.Sku, dto.Name, dto.Unit, dto.Quantity);
 

@@ -8,6 +8,12 @@ namespace Api.Endpoints;
 
 public static class ProductEndpoints
 {
+    private static ProblemHttpResult NotFoundProblem(string id) =>
+        TypedResults.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Item not found",
+            detail: $"Id {id}");
+
     public static void MapProducts(this WebApplication app)
     {
         var group = app.MapGroup("/api/products").WithTags("Products");
@@ -39,10 +45,10 @@ public static class ProductEndpoints
         });
 
         // 2. Отримання одного продукту за його ідентифікатором (id)
-        group.MapGet("/{id}", Results<Ok<ProductDto>, NotFound> (string id, ICatalogStore store) =>
+        group.MapGet("/{id}", Results<Ok<ProductDto>, ProblemHttpResult> (string id, ICatalogStore store) =>
             store.GetById(id) is { } found
                 ? TypedResults.Ok(found.ToApiDto())
-                : TypedResults.NotFound());
+                : NotFoundProblem(id));
 
         // 3. Створення нового продукту (POST)
         group.MapPost("/", Results<Created<ProductDto>, ValidationProblem> (SaveProductRequest request, ICatalogStore store) =>
@@ -57,10 +63,10 @@ public static class ProductEndpoints
         });
 
         // 4. Повне оновлення існуючого продукту (PUT)
-        group.MapPut("/{id}", Results<Ok<ProductDto>, NotFound, ValidationProblem> (string id, SaveProductRequest request, ICatalogStore store) =>
+        group.MapPut("/{id}", Results<Ok<ProductDto>, ProblemHttpResult, ValidationProblem> (string id, SaveProductRequest request, ICatalogStore store) =>
         {
             if (!request.TryValidate(out var errors)) return TypedResults.ValidationProblem(errors);
-            if (store.GetById(id) is null) return TypedResults.NotFound();
+            if (store.GetById(id) is null) return NotFoundProblem(id);
 
             var replacement = Product.Create(id, request.Sku, request.Name, request.Unit, request.Quantity);
             store.Update(replacement);
@@ -69,9 +75,9 @@ public static class ProductEndpoints
         });
 
         // 5. Видалення продукту за id (DELETE)
-        group.MapDelete("/{id}", Results<NoContent, NotFound> (string id, ICatalogStore store) =>
+        group.MapDelete("/{id}", Results<NoContent, ProblemHttpResult> (string id, ICatalogStore store) =>
             store.Remove(id)
                 ? TypedResults.NoContent()
-                : TypedResults.NotFound());
+                : NotFoundProblem(id));
     }
 }

@@ -1,11 +1,16 @@
 using System.Net;
-using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using Web.Contracts;
 
 namespace Web.Services;
 
 public sealed class ProductsApiClient(HttpClient http)
 {
+    private sealed record ProblemPayload(
+        [property: JsonPropertyName("title")] string? Title,
+        [property: JsonPropertyName("detail")] string? Detail,
+        [property: JsonPropertyName("errors")] Dictionary<string, string[]>? Errors);
+
     public async Task<List<ProductModel>> ListAsync(
         string? search = null,
         string? sortBy = null,
@@ -48,6 +53,28 @@ public sealed class ProductsApiClient(HttpClient http)
     public Task<ApiResult> UpdateAsync(ProductModel model, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Put, $"api/products/{Uri.EscapeDataString(model.Id)}", model, ct);
 
+    private static async Task<ApiResult> ReadProblemAsync(
+        HttpResponseMessage response,
+        string fallbackMessage,
+        CancellationToken ct)
+    {
+        try
+        {
+            var problem = await response.Content.ReadFromJsonAsync<ProblemPayload>(ct);
+            var message = !string.IsNullOrWhiteSpace(problem?.Detail)
+                ? problem.Detail
+                : !string.IsNullOrWhiteSpace(problem?.Title)
+                    ? problem.Title
+                    : fallbackMessage;
+
+            return new ApiResult(false, message, problem?.Errors);
+        }
+        catch
+        {
+            return new ApiResult(false, fallbackMessage);
+        }
+    }
+
     private async Task<ApiResult> SendAsync(
         HttpMethod method,
         string url,
@@ -75,28 +102,25 @@ public sealed class ProductsApiClient(HttpClient http)
                 return new ApiResult(true);
             }
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
+            return response.StatusCode switch
             {
-                return new ApiResult(false, "Запис не знайдено — можливо, його вже видалили.");
-            }
-
-            if (response.StatusCode == HttpStatusCode.BadRequest)
-            {
-                var problem = await response.Content
-                    .ReadFromJsonAsync<ValidationProblemResponse>(ct);
-
-                return new ApiResult(
-                    false,
-                    problem?.Title ?? "Дані не пройшли перевірку.",
-                    problem?.Errors);
-            }
-
-            if (response.StatusCode == HttpStatusCode.Conflict)
-            {
-                return new ApiResult(false, "Конфлікт бізнес-правил під час збереження запису.");
-            }
-
-            return new ApiResult(false, $"Сервер повернув {(int)response.StatusCode}.");
+                HttpStatusCode.NotFound => await ReadProblemAsync(
+                    response,
+                    "Запис не знайдено — можливо, його вже видалили.",
+                    ct),
+                HttpStatusCode.BadRequest => await ReadProblemAsync(
+                    response,
+                    "Дані не пройшли перевірку.",
+                    ct),
+                HttpStatusCode.Conflict => await ReadProblemAsync(
+                    response,
+                    "Конфлікт бізнес-правил під час збереження запису.",
+                    ct),
+                _ => await ReadProblemAsync(
+                    response,
+                    $"Сервер повернув {(int)response.StatusCode}.",
+                    ct)
+            };
         }
         catch (HttpRequestException)
         {
@@ -114,12 +138,21 @@ public sealed class ProductsApiClient(HttpClient http)
                 return new ApiResult(true);
             }
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
+            return response.StatusCode switch
             {
-                return new ApiResult(false, "Запис не знайдено — можливо, його вже видалили.");
-            }
-
-            return new ApiResult(false, $"Сервер повернув {(int)response.StatusCode}.");
+                HttpStatusCode.NotFound => await ReadProblemAsync(
+                    response,
+                    "Запис не знайдено — можливо, його вже видалили.",
+                    ct),
+                HttpStatusCode.Conflict => await ReadProblemAsync(
+                    response,
+                    "Неможливо видалити запис через конфлікт бізнес-правил.",
+                    ct),
+                _ => await ReadProblemAsync(
+                    response,
+                    $"Сервер повернув {(int)response.StatusCode}.",
+                    ct)
+            };
         }
         catch (HttpRequestException)
         {

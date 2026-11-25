@@ -1,10 +1,5 @@
 // 8 лаб
 
-using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using Xunit;
 using Core.Services;
 using Core.Storage;
 
@@ -35,7 +30,7 @@ public class ImportTests
     {
         using var userCts = new CancellationTokenSource();
         // Виправляємо перетворення типу, використовуючи TimeSpan.FromMilliseconds
-        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(10)); 
+        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(10));
 
         await Task.Delay(50); // даємо таймауту спрацювати
 

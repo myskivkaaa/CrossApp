@@ -1,19 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading;
-using System.Threading.Tasks;
 using Core;
 using Core.Abstractions;
 using Core.Configuration;
 using Core.Domain;
-using Core.Events;
+using Core.Reports;
 using Core.Services;
 using Core.Storage;
-using Core.Reports;
 using Microsoft.Extensions.Configuration;
 
 // Встановлюємо кодування консолі для коректного відображення українських символів
@@ -51,8 +44,8 @@ if (!options.Storage.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCa
 var commandLineDataPath = configuration["data-path"] ?? configuration["Storage:DataPath"];
 var legacyDataPath = Environment.GetEnvironmentVariable("CROSSAPP_DATA_PATH");
 
-var finalDataPath = !string.IsNullOrWhiteSpace(commandLineDataPath) && commandLineDataPath != options.Storage.DataPath 
-    ? commandLineDataPath 
+var finalDataPath = !string.IsNullOrWhiteSpace(commandLineDataPath) && commandLineDataPath != options.Storage.DataPath
+    ? commandLineDataPath
     : (string.IsNullOrWhiteSpace(legacyDataPath) ? options.Storage.DataPath : legacyDataPath);
 
 var storageOptions = new StorageOptions
@@ -88,8 +81,7 @@ ICatalogStore store = useFile
 var service = new CatalogService(store);
 var items = service.All();
 
-var command = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "catalog";
-
+var command = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "catalog";
 switch (command)
 {
     case "export":
@@ -155,7 +147,7 @@ switch (command)
         Console.WriteLine("==================================================");
         Console.WriteLine($"ПРОЄКТ КАТАЛОГУ (Сховище: {store.GetType().Name})");
         Console.WriteLine("==================================================");
-        
+
         try
         {
             var progress = new Progress<int>(percent =>

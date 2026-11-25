@@ -7,7 +7,7 @@ public sealed class CachingCatalogStore(ICatalogStore innerStore) : ICatalogStor
 {
     // Зберігаю посилання на внутрішнє сховище (наприклад, файлове), перевіряючи його на null
     private readonly ICatalogStore _innerStore = innerStore ?? throw new ArgumentNullException(nameof(innerStore));
-    
+
     // Локальний кеш у пам'яті для швидкого доступу без зайвих звернень до диску
     private Dictionary<string, Product>? _cache;
 

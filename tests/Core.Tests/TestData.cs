@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core.Domain;
 
 public static class TestData

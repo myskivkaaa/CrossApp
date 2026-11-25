@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Core.Domain;
 
 namespace Core.Reports;
@@ -37,8 +34,8 @@ public static class ReportService
                     group p by p.Unit into g
                     orderby g.Sum(x => x.Quantity) descending
                     select new GroupSummary(
-                        g.Key, 
-                        g.Count(), 
+                        g.Key,
+                        g.Count(),
                         g.Sum(x => x.Quantity)
                     );
 
@@ -51,9 +48,9 @@ public static class ReportService
         var list = source.ToList();
         return list.Count == 0
             ? (0, 0, 0d, 0)
-            : (list.Count, 
-               list.Sum(p => p.Quantity), 
-               list.Average(p => p.Quantity), 
+            : (list.Count,
+               list.Sum(p => p.Quantity),
+               list.Average(p => p.Quantity),
                list.Max(p => p.Quantity));
     }
 }

@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using Api.Contracts;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Xunit;
 
 public class ProductApiTests : IClassFixture<WebApplicationFactory<Program>>
 {

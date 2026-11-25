@@ -1,8 +1,6 @@
 using Core.Abstractions;
 using Core.Domain;
 using Core.Events; //  підключаємо простір імен для подій
-using System.Threading; // 8
-using System.Threading.Tasks; // 8
 
 namespace Core.Services;
 
@@ -23,22 +21,22 @@ public sealed class CatalogService(ICatalogStore store) // DI передаємо
         // Генерую унікальний короткий ID та створюю сутність (усі бізнес-правила перевіряє фабрика Product.Create)
         var product = Product.Create(Guid.NewGuid().ToString("N")[..8], sku, name, unit, quantity);
         _store.Add(product);
-        
+
         // 6 лаб : Піднімаємо подію після успішного додавання
-        OnChanged(product, CatalogChangeKind.Added, quantity); 
-        
+        OnChanged(product, CatalogChangeKind.Added, quantity);
+
         return product;
     }
 
     public void Receive(string id, int quantity)
     {
         // Знаходжу товар або кидаю виняток, якщо запис відсутній
-        var product = _store.GetById(id) 
+        var product = _store.GetById(id)
                     ?? throw new InvalidOperationException($"Немає запису з id={id}.");
-                    
+
         product.RegisterArrival(quantity); // Змінюю стан за допомогою бізнес-методу сутності
         _store.Update(product);            // Зберігаю оновлений товар у сховищі
-        
+
         // НОВЕ: Піднімаємо подію після успішного надходження (якщо верхній рядок кине виняток, подія не виникне)
         OnChanged(product, CatalogChangeKind.Received, quantity);
     }
@@ -85,10 +83,10 @@ public sealed class CatalogService(ICatalogStore store) // DI передаємо
     }
 
     // 8 лаб (з додатковими завданнями 1 та 3): Потоковий асинхронний імпорт із прогресом
-        public async Task<int> ImportAsync(ICatalogImporter importer, string path, CancellationToken ct = default, IProgress<int>? progress = null)
+    public async Task<int> ImportAsync(ICatalogImporter importer, string path, CancellationToken ct = default, IProgress<int>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(importer);
-        
+
         var itemsList = new List<Product>();
         await foreach (var item in importer.LoadStreamAsync(path, ct))
         {
@@ -101,19 +99,19 @@ public sealed class CatalogService(ICatalogStore store) // DI передаємо
             ct.ThrowIfCancellationRequested();
             var item = itemsList[i];
 
-            if (_store.GetById(item.Id) is not null) 
+            if (_store.GetById(item.Id) is not null)
             {
                 progress?.Report((i + 1) * 100 / itemsList.Count);
-                continue; 
+                continue;
             }
-            
+
             _store.Add(item);
             OnChanged(item, CatalogChangeKind.Added, item.Quantity);
             added++;
-            
+
             progress?.Report((i + 1) * 100 / itemsList.Count);
         }
-        
+
         return added;
     }
 }

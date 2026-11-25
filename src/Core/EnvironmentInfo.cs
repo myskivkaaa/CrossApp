@@ -36,7 +36,7 @@ public static class EnvironmentInfo
 
     private static string DetectRid()
     {
-        string os = 
+        string os =
             RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "win" :
             RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "linux" :
             RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "osx" : "unknown";

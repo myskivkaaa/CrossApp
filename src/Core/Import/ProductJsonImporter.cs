@@ -11,10 +11,10 @@ public static class ProductJsonImporter
         {
             string json = File.ReadAllText(path);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            
+
             // Дсериіалізуємо список із JSON; якщо null — повертаємо порожній список
             var items = JsonSerializer.Deserialize<List<ProductDto>>(json, options) ?? new();
-            
+
             // JSON-імпортер повертає завантажені елементи та порожній список помилок (або можна додати валідацію)
             return new ImportResult<ProductDto>(items, new List<string>());
         }

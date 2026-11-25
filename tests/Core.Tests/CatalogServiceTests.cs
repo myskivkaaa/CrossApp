@@ -1,9 +1,7 @@
 //8 лаб
-using Xunit;
+using Core.Events; // Тут живуть події та типи змін
 using Core.Services;
 using Core.Storage;
-using Core.Abstractions;
-using Core.Events; // Тут живуть події та типи змін
 
 public class CatalogServiceTests
 {
