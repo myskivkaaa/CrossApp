@@ -29,15 +29,15 @@ public sealed class ProductsApiClient(HttpClient http)
         }
 
         var url = queryParams.Count > 0
-            ? $"api/products?{string.Join("&", queryParams)}"
-            : "api/products";
+            ? $"api/v1/products?{string.Join("&", queryParams)}"
+            : "api/v1/products";
 
         return await http.GetFromJsonAsync<List<ProductModel>>(url, ct) ?? [];
     }
 
     public async Task<ProductModel?> FindAsync(string id, CancellationToken ct = default)
     {
-        var response = await http.GetAsync($"api/products/{Uri.EscapeDataString(id)}", ct);
+        var response = await http.GetAsync($"api/v1/products/{Uri.EscapeDataString(id)}", ct);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;
@@ -48,10 +48,10 @@ public sealed class ProductsApiClient(HttpClient http)
     }
 
     public Task<ApiResult> CreateAsync(ProductModel model, CancellationToken ct = default) =>
-        SendAsync(HttpMethod.Post, "api/products", model, ct);
+        SendAsync(HttpMethod.Post, "api/v1/products", model, ct);
 
     public Task<ApiResult> UpdateAsync(ProductModel model, CancellationToken ct = default) =>
-        SendAsync(HttpMethod.Put, $"api/products/{Uri.EscapeDataString(model.Id)}", model, ct);
+        SendAsync(HttpMethod.Put, $"api/v1/products/{Uri.EscapeDataString(model.Id)}", model, ct);
 
     private static async Task<ApiResult> ReadProblemAsync(
         HttpResponseMessage response,
@@ -132,7 +132,7 @@ public sealed class ProductsApiClient(HttpClient http)
     {
         try
         {
-            using var response = await http.DeleteAsync($"api/products/{Uri.EscapeDataString(id)}", ct);
+            using var response = await http.DeleteAsync($"api/v1/products/{Uri.EscapeDataString(id)}", ct);
             if (response.IsSuccessStatusCode)
             {
                 return new ApiResult(true);

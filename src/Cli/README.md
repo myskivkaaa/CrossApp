@@ -198,3 +198,9 @@ dotnet ef database update --project src/Infrastructure --startup-project src/Api
 
 dotnet ef migrations add <MigrationName> --project src/Infrastructure --startup-project src/Api
 dotnet ef database update --project src/Infrastructure --startup-project src/Api
+
+## Версіонування API та еволюція контракту (додаткове 13)
+
+* Актуальна версія REST API доступна за префіксом `/api/v1/...` (наприклад, `/api/v1/products`).
+* При зворотно-сумісних змінах (нові необов'язкові поля у відповідях або запитах) маршрут залишається в межах `v1`.
+* Якщо контракт змінюється незворотно (видалення/перейменування полів, зміна типів або правил валідації), вводиться нова версія `/api/v2/...`, а `v1` позначається як застаріла (`deprecated`) на перехідний період перед виведенням з експлуатації, щоб клієнти (`Web`, зовнішні інтеграції) встигли оновитися без різкого падіння.

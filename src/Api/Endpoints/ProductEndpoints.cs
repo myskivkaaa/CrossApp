@@ -16,9 +16,8 @@ public static class ProductEndpoints
 
     public static void MapProducts(this WebApplication app)
     {
-        var group = app.MapGroup("/api/products").WithTags("Products");
+        var group = app.MapGroup("/api/v1/products").WithTags("Products");
 
-        // 1. Отримання списку продуктів з пошуком і сортуванням
         group.MapGet("/", (string? search, string? sortBy, bool? desc, ICatalogStore store) =>
         {
             var query = store.List().AsEnumerable();
@@ -44,13 +43,11 @@ public static class ProductEndpoints
             return TypedResults.Ok(query.Select(p => p.ToApiDto()).ToList());
         });
 
-        // 2. Отримання одного продукту за його ідентифікатором (id)
         group.MapGet("/{id}", Results<Ok<ProductDto>, ProblemHttpResult> (string id, ICatalogStore store) =>
             store.GetById(id) is { } found
                 ? TypedResults.Ok(found.ToApiDto())
                 : NotFoundProblem(id));
 
-        // 3. Створення нового продукту (POST)
         group.MapPost("/", Results<Created<ProductDto>, ValidationProblem> (SaveProductRequest request, ICatalogStore store) =>
         {
             if (!request.TryValidate(out var errors)) return TypedResults.ValidationProblem(errors);
@@ -59,10 +56,9 @@ public static class ProductEndpoints
             var created = Product.Create(id, request.Sku, request.Name, request.Unit, request.Quantity);
             store.Add(created);
 
-            return TypedResults.Created($"/api/products/{created.Id}", created.ToApiDto());
+            return TypedResults.Created($"/api/v1/products/{created.Id}", created.ToApiDto());
         });
 
-        // 4. Повне оновлення існуючого продукту (PUT)
         group.MapPut("/{id}", Results<Ok<ProductDto>, ProblemHttpResult, ValidationProblem> (string id, SaveProductRequest request, ICatalogStore store) =>
         {
             if (!request.TryValidate(out var errors)) return TypedResults.ValidationProblem(errors);
@@ -74,7 +70,6 @@ public static class ProductEndpoints
             return TypedResults.Ok(replacement.ToApiDto());
         });
 
-        // 5. Видалення продукту за id (DELETE)
         group.MapDelete("/{id}", Results<NoContent, ProblemHttpResult> (string id, ICatalogStore store) =>
             store.Remove(id)
                 ? TypedResults.NoContent()

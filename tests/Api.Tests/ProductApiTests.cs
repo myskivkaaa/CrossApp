@@ -20,7 +20,7 @@ public class ProductApiTests : IClassFixture<WebApplicationFactory<Program>>
         var request = new SaveProductRequest(sku, "Тестовий продукт", "шт", 10);
 
         // Act - POST
-        var response = await client.PostAsJsonAsync("/api/products", request);
+        var response = await client.PostAsJsonAsync("/api/v1/products", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
