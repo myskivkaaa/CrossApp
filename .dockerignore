@@ -1,0 +1,14 @@
+bin/
+obj/
+**/bin/
+**/obj/
+.git/
+.vs/
+.vscode/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+Dockerfile
+docker-compose.yml
